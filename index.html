@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>夢占いログ | AIが深層心理を解釈する夢日記</title>
+  <meta name="description" content="見た夢をフリーテキストで記録するだけで、AIが深層心理を解釈し、自動でタグ（ストレス、吉夢など）を生成して保存する夢ログ日記アプリケーションです。">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- Sticky Header -->
+  <header class="top-nav">
+    <div class="container">
+      <a href="#" class="logo">
+        夢占いログ <span>AI ANALYZER</span>
+      </a>
+      <div class="nav-actions">
+        <button id="open-settings-btn" class="btn btn-secondary" title="設定を開く">
+          設定
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Marquee ribbon under nav -->
+  <div class="marquee-strip">
+    <div class="marquee-content">
+      <span>✦ DEEP PSYCHOLOGY INTERPRETATION</span>
+      <span>✦ 吉夢か警告夢か？自動タグ付け ✦</span>
+      <span>✦ SLEEP & DREAM LOGGING TOOL ✦</span>
+      <span>✦ 心の声を聴く ✦</span>
+      <span>✦ UNCONSCIOUS MIND EXPLORER ✦</span>
+      <span>✦ DEEP PSYCHOLOGY INTERPRETATION</span>
+      <span>✦ 吉夢か警告夢か？自動タグ付け ✦</span>
+      <span>✦ SLEEP & DREAM LOGGING TOOL ✦</span>
+      <span>✦ 心の声を聴く ✦</span>
+      <span>✦ UNCONSCIOUS MIND EXPLORER ✦</span>
+    </div>
+  </div>
+
+  <main class="container" style="margin-top: var(--spacing-xl);">
+    <!-- Hero Header -->
+    <section class="hero-content">
+      <span class="eyebrow" id="section-eyebrow-main">UNCONSCIOUS LOG</span>
+      <h1 class="display-lg" id="app-title">夢から、あなたの深層心理を読み解く。</h1>
+      <p class="body-lg">
+        見た夢を自由にテキストで書くだけで、AIが感情の動きや隠れた不安、幸運の予兆を自動で分析し、タグ付けします。
+      </p>
+    </section>
+
+    <!-- Main Workspace (Grid) -->
+    <div class="app-grid">
+      <!-- Input Panel (Cream Block) -->
+      <section class="color-block-section cream" id="dream-input-section">
+        <span class="eyebrow" style="margin-bottom: var(--spacing-sm);">RECORD A DREAM</span>
+        <h2 class="headline" style="margin-bottom: var(--spacing-lg);">夢を記録する</h2>
+
+        <form id="dream-form">
+          <div class="form-group">
+            <label for="dream-title-input" class="form-label">夢のタイトル（任意）</label>
+            <input type="text" id="dream-title-input" class="text-input" placeholder="空を飛ぶ夢、誰かに追われる夢 など" maxlength="50">
+          </div>
+
+          <div class="form-group">
+            <label for="dream-content-input" class="form-label">夢の内容（フリーテキスト）</label>
+            <textarea id="dream-content-input" class="text-input"
+              placeholder="夢の内容をできるだけ詳しく書いてください。登場人物、色、感情、場所などが手がかりになります..." required></textarea>
+          </div>
+
+          <div class="metrics-row">
+            <div class="form-group">
+              <label class="form-label">睡眠の質 (1〜5)</label>
+              <div class="rating-selector" id="sleep-quality-selector">
+                <button type="button" class="rating-btn active" data-val="1">1</button>
+                <button type="button" class="rating-btn" data-val="2">2</button>
+                <button type="button" class="rating-btn" data-val="3">3</button>
+                <button type="button" class="rating-btn" data-val="4">4</button>
+                <button type="button" class="rating-btn" data-val="5">5</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">目覚めの気分</label>
+              <div class="mood-selector" id="wakeup-mood-selector">
+                <button type="button" class="mood-btn active" data-mood="positive">スッキリ</button>
+                <button type="button" class="mood-btn" data-mood="neutral">普通</button>
+                <button type="button" class="mood-btn" data-mood="negative">モヤモヤ</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top: var(--spacing-lg); text-align: right;">
+            <button type="submit" class="btn btn-primary" id="analyze-submit-btn">夢を分析して記録</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Analysis Result Panel (Lilac Block) -->
+      <section class="color-block-section lilac" id="dream-result-section">
+        <span class="eyebrow" style="margin-bottom: var(--spacing-sm);">AI INTERPRETATION</span>
+        <h2 class="headline" style="margin-bottom: var(--spacing-lg);">深層心理の解釈</h2>
+
+        <div class="analysis-result-box" id="result-box">
+          <!-- Initial state -->
+          <div id="result-state-initial" class="loading-indicator">
+            <div style="font-size: 48px; margin-bottom: var(--spacing-xs);">🌙</div>
+            <p class="body-text" style="font-weight: 500;">夢を入力して送信すると、ここにAIによる詳細な解釈結果と自動付与されたタグが表示されます。</p>
+          </div>
+
+          <!-- Loading state -->
+          <div id="result-state-loading" class="loading-indicator" style="display: none;">
+            <div class="spinner"></div>
+            <p class="body-text" style="font-weight: 500;">夢の記憶を解析しています...<br>深層心理の扉を開いています。</p>
+          </div>
+
+          <!-- Dynamic Result Display (Hidden initially) -->
+          <div id="result-state-success" style="display: none; width: 100%;">
+            <div class="score-container">
+              <span class="caption">夢のポジティブ度:</span>
+              <div class="score-bar-bg">
+                <div id="result-score-fill" class="score-bar-fill"></div>
+              </div>
+              <span id="result-score-num" class="headline" style="margin: 0; font-family: var(--font-mono);">50</span>
+            </div>
+
+            <div style="margin-bottom: var(--spacing-lg);">
+              <span class="caption">自動付与されたタグ</span>
+              <div class="tag-cloud" id="result-tags">
+                <!-- tags here -->
+              </div>
+            </div>
+
+            <div style="margin-bottom: var(--spacing-lg);">
+              <span class="caption">深層心理の解釈</span>
+              <p id="result-interpretation" class="body-text"
+                style="margin-top: var(--spacing-xs); white-space: pre-line; line-height: 1.6;"></p>
+            </div>
+
+            <div
+              style="margin-bottom: var(--spacing-md); padding: var(--spacing-md); background-color: rgba(255, 255, 255, 0.5); border-radius: var(--rounded-md);">
+              <span class="caption">アドバイス</span>
+              <p id="result-advice" class="body-sm"
+                style="margin-top: var(--spacing-xs); line-height: 1.5; color: #111;"></p>
+            </div>
+
+            <p class="caption" style="text-align: right; color: rgba(0, 0, 0, 0.4); margin-top: var(--spacing-md);">
+              自動的に履歴へ保存されました。
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Statistics Dashboard (Navy Block) -->
+    <section class="color-block-section navy" id="dream-stats-section">
+      <span class="eyebrow" style="color: var(--color-block-lilac); margin-bottom: var(--spacing-sm);">DASHBOARD &
+        STATISTICS</span>
+      <h2 class="display-lg" style="color: var(--color-inverse-ink); margin-bottom: var(--spacing-md);">あなたの夢の傾向</h2>
+      <p class="body-lg" style="color: var(--color-block-cream); margin-bottom: var(--spacing-xl);">
+        記録された夢のデータから、現在の精神状態や睡眠の質、主要なキーワードの傾向を俯瞰します。
+      </p>
+
+      <div class="dashboard-grid">
+        <!-- Top Tags Matrix -->
+        <div class="stats-card">
+          <h3 class="headline">頻出する夢のタグ (Top 5)</h3>
+          <div id="stats-tags-list" style="margin-top: var(--spacing-md);">
+            <!-- Dynamic tags -->
+            <p class="body-sm" style="color: rgba(255,255,255,0.6);">データが不足しています。3つ以上の夢を記録してください。</p>
+          </div>
+        </div>
+
+        <!-- Metric summaries & Charts -->
+        <div class="widgets-grid">
+          <div class="widget-box">
+            <span class="caption">総記録日数</span>
+            <div id="stat-total-dreams" class="widget-num">0</div>
+          </div>
+          <div class="widget-box">
+            <span class="caption">平均睡眠の質</span>
+            <div id="stat-avg-sleep" class="widget-num">0.0</div>
+          </div>
+
+          <div class="stats-card" style="grid-column: span 2;">
+            <span class="caption">直近の夢の傾向（吉夢・警告夢・ストレス）</span>
+            <div id="stat-mood-distribution"
+              style="margin-top: var(--spacing-md); display: flex; gap: var(--spacing-xs); justify-content: space-around; font-family: var(--font-mono);">
+              <div>吉夢: <span id="stat-pct-lucky" style="font-weight: 700; color: var(--color-block-lime);">0%</span>
+              </div>
+              <div>警告夢: <span id="stat-pct-warning" style="font-weight: 700; color: var(--color-block-coral);">0%</span>
+              </div>
+              <div>ストレス: <span id="stat-pct-stress" style="font-weight: 700; color: var(--color-block-pink);">0%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats-card" style="margin-top: var(--spacing-lg);">
+        <h3 class="headline">日別の睡眠の質と夢のトーンの推移</h3>
+        <div class="sleep-chart-container" id="sleep-trend-chart">
+          <!-- Dynamic bars will be rendered here -->
+        </div>
+        <div
+          style="display: flex; justify-content: space-between; margin-top: var(--spacing-xs); font-family: var(--font-mono); font-size: var(--font-size-caption); color: rgba(255,255,255,0.6);">
+          <span>過去のログ</span>
+          <span>最新のログ</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- History Logs Section (White Canvas) -->
+    <section class="history-section" id="dream-history-section">
+      <div class="history-header">
+        <h2 class="display-lg" id="history-title">夢占いログ履歴</h2>
+        <span id="history-count" class="caption" style="padding-bottom: var(--spacing-xs);">全 0 件のログ</span>
+      </div>
+
+      <!-- Search & Filter Controls -->
+      <div class="search-filter-bar">
+        <input type="text" id="search-input" class="text-input" placeholder="夢の内容やタグで検索...">
+
+        <select id="filter-tag" class="filter-select">
+          <option value="">すべてのタグ</option>
+          <option value="吉夢">吉夢</option>
+          <option value="警告夢">警告夢</option>
+          <option value="ストレス">ストレス</option>
+          <option value="不安">不安</option>
+          <option value="願望充足">願望充足</option>
+          <option value="恋愛">恋愛</option>
+          <option value="仕事">仕事</option>
+        </select>
+
+        <select id="filter-mood" class="filter-select">
+          <option value="">すべての目覚め気分</option>
+          <option value="positive">スッキリ</option>
+          <option value="neutral">普通</option>
+          <option value="negative">モヤモヤ</option>
+        </select>
+
+        <button id="clear-filters-btn" class="btn btn-secondary"
+          style="font-size: var(--font-size-body-sm); display: none;">
+          フィルター解除
+        </button>
+      </div>
+
+      <!-- Dream Cards Grid -->
+      <div class="dream-logs-grid" id="dream-logs-container">
+        <!-- Rendered dream cards -->
+        <div class="loading-indicator" style="grid-column: 1 / -1; padding: var(--spacing-xxl) 0;">
+          <p class="body-text">保存された夢のログはありません。左上のフォームから夢を記録してください。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Settings Modal Overlay -->
+  <div class="modal-overlay" id="settings-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="headline" id="settings-title">設定</h3>
+        <button id="close-settings-btn" class="modal-close" aria-label="閉じる">&times;</button>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: var(--spacing-lg);">
+        <div>
+          <h4 class="card-title" style="font-size: var(--font-size-body); margin-bottom: var(--spacing-xs);">AI設定
+            (Gemini API)</h4>
+          <p class="body-sm" style="color: #555; margin-bottom: var(--spacing-md);">
+            Gemini API
+            キーを設定すると、より高度な深層心理解釈と自動タグ付けが有効になります。キーはローカル環境（ブラウザ内）でのみ保存され、直接Googleのサーバーに送信されます。未設定の場合は、ローカルのルールベース解析が機能します。
+          </p>
+          <div class="form-group">
+            <label for="api-key-input" class="form-label">Gemini API キー</label>
+            <input type="password" id="api-key-input" class="text-input" placeholder="AIzaSy...">
+          </div>
+          <button id="save-key-btn" class="btn btn-primary" style="font-size: var(--font-size-body-sm);">設定を保存</button>
+          <button id="delete-key-btn" class="btn btn-secondary"
+            style="font-size: var(--font-size-body-sm); color: var(--color-accent-magenta); display: none;">キーを削除</button>
+        </div>
+
+        <hr style="border: 0; border-top: var(--spacing-hair) solid var(--color-hairline);">
+
+        <div>
+          <h4 class="card-title" style="font-size: var(--font-size-body); margin-bottom: var(--spacing-xs);">データのバックアップ
+            & リセット</h4>
+          <p class="body-sm" style="color: #555; margin-bottom: var(--spacing-md);">
+            夢ログデータはブラウザの LocalStorage に保存されています。
+          </p>
+          <div style="display: flex; gap: var(--spacing-md); flex-wrap: wrap;">
+            <button id="export-data-btn" class="btn btn-secondary"
+              style="font-size: var(--font-size-body-sm);">データをエクスポート (JSON)</button>
+
+            <label for="import-data-file" class="btn btn-secondary"
+              style="font-size: var(--font-size-body-sm); display: inline-flex; cursor: pointer;">
+              インポート
+              <input type="file" id="import-data-file" style="display: none;" accept=".json">
+            </label>
+
+            <button id="reset-data-btn" class="btn btn-secondary"
+              style="font-size: var(--font-size-body-sm); color: var(--color-accent-magenta);">履歴をすべて削除</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container footer-content">
+      <div class="footer-brand">
+        <h2>夢占いログ</h2>
+        <p class="caption">© 2026 yumis2003-ops. NO DATA SHARED OUTSIDE YOUR BROWSER.</p>
+      </div>
+      <div class="footer-links">
+        <div class="footer-column">
+          <h4>ナビゲーション</h4>
+          <a href="#dream-input-section">記録する</a>
+          <a href="#dream-stats-section">傾向の分析</a>
+          <a href="#dream-history-section">履歴一覧</a>
+        </div>
+        <div class="footer-column">
+          <h4>技術</h4>
+          <a href="https://developer.mozilla.org/ja/docs/Web/API/Web_Storage_API" target="_blank"
+            rel="noopener">LocalStorage</a>
+          <a href="https://ai.google.dev/" target="_blank" rel="noopener">Gemini API</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+
+</html>
